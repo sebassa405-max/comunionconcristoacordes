@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Worship Studio — Comunión con Cristo</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg-900:#021634;
+  --bg-950:#010a1a;
+  --primary:#0f4bb6;
+  --accent:#6a4df0;
+  --muted:rgba(230,245,255,0.92);
+}
+
+/* base */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;min-height:100vh} /* ¡CAMBIO CLAVE AQUÍ! */
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+  /* CAMBIO CLAVE: Agrega un fondo de respaldo sólido que coincida con el final del degradado. */
+  background:var(--bg-950);  
+  background-image:linear-gradient(180deg,var(--bg-900),var(--bg-950));
+  background-attachment: fixed; /* Opcional pero recomendado para que el degradado se fije en su posición */
+  color:var(--muted);
+  -webkit-font-smoothing:antialiased;
+  padding:28px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* contenedor principal */
+.shell{
+  max-width:1250px;
+  width:100%;
+  border-radius:28px;
+  padding:24px;
+  background:rgba(255,255,255,0.01);
+  backdrop-filter:blur(14px);
+  box-shadow:0 30px 80px rgba(2,8,30,0.4);
+  border:2px solid transparent;
+  background-clip:padding-box;
+  position:relative;
+}
+.shell::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:28px;
+  border:2px solid transparent;
+  background:linear-gradient(90deg,var(--primary),var(--accent)) border-box;
+  mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  -webkit-mask-composite:destination-out;
+  pointer-events:none;
+}
+
+/* header */
+.board-header{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px;
+}
+.brand{display:flex;gap:16px;align-items:center}
+.logo{
+  width:84px;height:84px;border-radius:16px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  display:grid;place-items:center;
+  box-shadow:0 12px 44px rgba(15,75,182,0.18);
+}
+.brand h1{font-family:Space Grotesk,Inter;font-size:1.35rem;margin:0}
+.brand p{font-size:0.9rem;color:rgba(230,245,255,0.78)}
+
+/* search y controles */
+.controls{display:flex;gap:12px;align-items:center}
+.search{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:999px;min-width:420px;
+  background:rgba(255,255,255,0.02);
+  border:2px solid transparent;
+  position:relative;
+}
+.search::after{
+  content:"";
+  position:absolute;inset:0;
+  border-radius:999px;
+  border:2px solid transparent;
+  background:linear-gradient(90deg,var(--primary),var(--accent)) border-box;
+  mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  -webkit-mask-composite:destination-out;
+  pointer-events:none;
+}
+.search input{
+  border:0;background:transparent;color:var(--muted);outline:none;font-size:0.95rem;width:100%;
+}
+.btn{
+  padding:10px 14px;border-radius:12px;border:0;font-weight:700;cursor:pointer;
+  background:linear-gradient(90deg,var(--primary),var(--accent));color:#fff;
+  box-shadow:0 0 16px rgba(15,75,182,0.25);
+}
+
+/* layout */
+.inner{
+  display:grid;grid-template-columns:220px 1fr;gap:22px;
+}
+
+/* sidebar */
+.sidebar{
+  padding:14px;border-radius:18px;background:rgba(255,255,255,0.02);
+  border:2px solid transparent;position: relative;
+  position: sticky;
+  top: 24px;
+  height: 420px;
+}
+.sidebar::after{
+  content:"";position:absolute;inset:0;border-radius:18px;border:2px solid transparent;
+  background:linear-gradient(90deg,var(--primary),var(--accent)) border-box;
+  mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  -webkit-mask-composite:destination-out;
+  pointer-events:none;
+}
+.menu{display:flex;flex-direction:column;gap:12px}
+.menu button{
+  padding:12px;border-radius:12px;border:none;cursor:pointer;
+  background:rgba(255,255,255,0.03);color:var(--muted);font-weight:700;
+}
+.menu button.active{background:rgba(255,255,255,0.06)}
+
+/* content */
+.content{padding:8px}
+.section-title{font-family:Space Grotesk,Inter;font-size:1.6rem;margin:8px 2px}
+.cards{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:12px;
+}
+
+/* song cards */
+.song-card{
+  display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:14px;
+  background:rgba(255,255,255,0.02);text-decoration:none;color:inherit;
+  position:relative;transition:transform .25s,box-shadow .25s;
+  border:2px solid transparent;
+}
+.song-card::after{
+  content:"";position:absolute;inset:0;border-radius:14px;border:2px solid transparent;
+  background:linear-gradient(90deg,var(--primary),var(--accent)) border-box;
+  mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  -webkit-mask-composite:destination-out;
+  pointer-events:none;
+}
+.song-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(15,75,182,0.35);}
+.song-top{display:flex;gap:12px;align-items:center}
+.song-thumb{
+  width:72px;height:72px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  display:grid;place-items:center;font-weight:800;color:white;
+}
+.song-thumb img{
+  width:100%;height:100%;object-fit:cover;border-radius:12px;
+}
+.song-title{font-weight:800;font-size:1.02rem}
+.song-meta{color:rgba(230,245,255,0.78);font-size:0.9rem;margin-top:6px}
+.song-footer{display:flex;justify-content:flex-end;align-items:center;margin-top:14px}
+.play-btn{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(90deg,var(--primary),var(--accent));
+  box-shadow:0 0 16px rgba(15,75,182,0.35);
+}
+
+/* footer limpio */
+footer{
+  margin-top:25px;
+  width:100%;
+  max-width:1250px;
+  border-radius:22px;
+  padding:18px;
+  text-align:center;
+  color:rgba(230,245,255,0.8);
+  background:transparent;
+  backdrop-filter:blur(6px);
+}
+
+/* responsive: AJUSTES CLAVE PARA MÓVILES (Menos de 1000px y 620px) */
+@media(max-width:1000px){
+  /* Reorganiza el diseño principal de escritorio a una sola columna para tabletas y móviles */
+  .inner{
+    grid-template-columns:1fr;
+    gap: 18px; /* Reducir un poco el espacio */
+  }
+  .sidebar{
+    order:2; /* Mueve la barra lateral debajo del contenido principal */
+    position: static; /* La barra lateral ya no es 'sticky' en móvil */
+    height: auto;
+    padding: 10px; /* Reducir padding */
+  }
+  .menu{
+    flex-direction: row; /* Convierte el menú de columna a fila */
+    flex-wrap: wrap; /* Permite que los botones salten a la siguiente línea */
+    gap: 8px; /* Ajustar el espaciado entre botones */
+  }
+  .menu button {
+      padding: 8px 10px; /* Reducir el padding del botón */
+      font-size: 0.85rem;
+  }
+  .cards{
+    /* Mantiene el auto-fill pero con un mínimo más pequeño para que haya 1 o 2 columnas en móvil */
+    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap: 16px;
+  }
+}
+
+@media(max-width:620px){
+  /* Ajustes para móviles pequeños */
+  body {
+    padding: 15px; /* Reducir el padding general del cuerpo */
+  }
+  .shell {
+    padding: 16px; /* Reducir el padding del contenedor principal */
+  }
+
+  /* Encabezado */
+  .board-header{
+    flex-direction:column; /* Coloca la marca y los controles en filas separadas */
+    align-items:flex-start; /* Alinea los elementos a la izquierda */
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .brand{
+    gap: 12px;
+  }
+  .logo{
+    width: 60px; /* Reducir el tamaño del logo */
+    height: 60px;
+  }
+  /* Ajuste para el ícono dentro del logo */
+  .logo img {
+      width: 40px !important; 
+      height: 40px !important;
+  }
+  .brand h1{
+    font-size: 1.2rem; /* Reducir el tamaño del título principal */
+  }
+  .brand p{
+    font-size: 0.85rem; /* Reducir el tamaño del subtítulo */
+  }
+
+  /* Búsqueda y controles */
+  .controls{
+    width: 100%; /* Ocupa todo el ancho */
+    justify-content: space-between; /* Distribuye el espacio entre los elementos */
+    gap: 10px;
+  }
+  .search{
+    min-width: 0; /* Elimina el min-width */
+    flex-grow: 1; /* Permite que el campo de búsqueda crezca */
+    padding: 10px 14px; /* Ajustar padding */
+  }
+  .search svg{
+    width: 16px; /* Reducir el tamaño del ícono de búsqueda */
+    height: 16px;
+  }
+  .search input{
+    font-size: 0.9rem;
+  }
+  .btn{
+    padding: 8px 12px; /* Reducir el botón 'New' */
+    font-size: 0.9rem;
+  }
+  
+  /* Contenido */
+  .content{
+    padding: 0; /* Eliminar el padding extra */
+  }
+  .section-title{
+    font-size: 1.4rem; /* Reducir el título de sección */
+    margin: 4px 0;
+  }
+
+  /* Cartas de canciones */
+  .cards{
+    grid-template-columns:1fr; /* Una sola columna para las tarjetas */
+    gap: 10px;
+  }
+  .song-card{
+    padding: 14px; /* Ajustar padding */
+  }
+  .song-thumb{
+    width: 50px; /* Reducir el tamaño de la miniatura */
+    height: 50px;
+  }
+  .song-title{
+    font-size: 1rem; /* Ajustar el tamaño del título de la canción */
+  }
+  .song-meta{
+    font-size: 0.8rem;
+  }
+  .play-btn{
+    width: 38px; /* Reducir el botón de Play */
+    height: 38px;
+  }
+  .play-btn svg {
+      width: 14px; /* Reducir el ícono de Play */
+      height: 14px;
+  }
+
+  /* Footer */
+  footer {
+      padding: 12px;
+      font-size: 0.8rem;
+  }
+}
+</style>
+</head>
+
+<body>
+  <div class="shell">
+    <div class="board-header">
+      <div class="brand">
+        <div class="logo"><img src="https://i.ibb.co/ksjpC5Sm/logoiglesia.png" alt="Logo" style="width:56px;height:56px;object-fit:contain"></div>
+        <div>
+          <h1>WORSHIP STUDIO</h1>
+          <p>Ministerio de Alabanza — Comunión con Cristo</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="#cfe6ff" stroke-width="1.6" stroke-linecap="round"/><circle cx="11" cy="11" r="6" stroke="#cfe6ff" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input id="q" placeholder="Buscar canciones...">
+        </div>
+        <button class="btn" id="newSongBtn">New</button>
+      </div>
+    </div>
+
+    <div class="inner">
+      <aside class="sidebar">
+        <div style="padding-bottom:8px;font-weight:800">Navegación</div>
+        <nav class="menu">
+          <button class="active">Songs</button>
+          <button>Worship Plans</button>
+          <button>Rehearsals</button>
+          <button>Resources</button>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="section-title">Songs</div>
+          <div style="color:rgba(230,245,255,0.8);font-weight:700">Mostrando <span id="count">0</span></div>
+        </div>
+
+        <div class="cards" id="cards">
+    <a href="go:portodoelmundo" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="https://i.ibb.co/tZRMhPX/portodoelmundo.jpg" alt="Por todo el mundo" onerror="this.style.display='none';this.parentNode.textContent='PM'"></div>
+            <div><div class="song-title">POR TODO EL MUNDO</div><div class="song-meta">Evan Craft · Repertorio</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:cuangrandeesel" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="https://i.ibb.co/JwK4VGwj/Dise-o-sin-t-tulo-2.png" alt="Cuán Grande Es Él" onerror="this.style.display='none';this.parentNode.textContent='CE'"></div>
+            <div><div class="song-title">CUAN GRANDE ES EL</div><div class="song-meta">Tradicional · Repertorio</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:cristoelanclafirmeyfuerte" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Cristo El Ancla Firme y Fuerte" onerror="this.style.display='none';this.parentNode.textContent='CA'"></div>
+            <div><div class="song-title">CRISTO EL ANCLA FIRME Y FUERTE</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:porfe" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Por Fe" onerror="this.style.display='none';this.parentNode.textContent='PF'"></div>
+            <div><div class="song-title">POR FÉ</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:salmo140y115" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Salmo 140 y 115" onerror="this.style.display='none';this.parentNode.textContent='S1'"></div>
+            <div><div class="song-title">SALMO 140 Y 115</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:tunombrelevantare" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Tu Nombre Levantaré" onerror="this.style.display='none';this.parentNode.textContent='TNL'"></div>
+            <div><div class="song-title">TU NOMBRE LEVANTARÉ</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:cantoamirey" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Canto a Mi Rey" onerror="this.style.display='none';this.parentNode.textContent='CR'"></div>
+            <div><div class="song-title">CANTO A MI REY</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:yoquierocantarleamirey" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Yo Quiero Cantarle a Mi Rey" onerror="this.style.display='none';this.parentNode.textContent='YC'"></div>
+            <div><div class="song-title">YO QUIERO CANTARLE A MI REY</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:nohaylugarmasalto" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="No Hay Lugar Más Alto" onerror="this.style.display='none';this.parentNode.textContent='NL'"></div>
+            <div><div class="song-title">NO HAY LUGAR MÁS ALTO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:buenoesalabartejehova" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Bueno Es Alabarte Jehová" onerror="this.style.display='none';this.parentNode.textContent='BA'"></div>
+            <div><div class="song-title">BUENO ES ALABARTE JEHOVÁ</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:milagroso" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Milagroso" onerror="this.style.display='none';this.parentNode.textContent='M'"></div>
+            <div><div class="song-title">MILAGROSO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:elcaminodelsenoresperfecto" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="El Camino Del Señor Es Perfecto" onerror="this.style.display='none';this.parentNode.textContent='EC'"></div>
+            <div><div class="song-title">EL CAMINO DEL SEÑOR ES PERFECTO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:yoquieromasdeti" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Yo Quiero Más De Ti" onerror="this.style.display='none';this.parentNode.textContent='YM'"></div>
+            <div><div class="song-title">YO QUIERO MAS DE TI</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:yohecreido" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Yo He Creído" onerror="this.style.display='none';this.parentNode.textContent='YHC'"></div>
+            <div><div class="song-title">YO HE CREÍDO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:hazllovert" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Haz Llover" onerror="this.style.display='none';this.parentNode.textContent='HL'"></div>
+            <div><div class="song-title">HAZ LLOVER</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:eneltabernaculodedavid" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="En El Tabernáculo De David" onerror="this.style.display='none';this.parentNode.textContent='TD'"></div>
+            <div><div class="song-title">EN EL TABERNÁCULO DE DAVID</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:fuertesoyenndios" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Fuerte Soy En Dios" onerror="this.style.display='none';this.parentNode.textContent='FS'"></div>
+            <div><div class="song-title">FUERTE SOY EN DIOS</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:hedecididoseguiracristo" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="He Decidido Seguir a Cristo" onerror="this.style.display='none';this.parentNode.textContent='HD'"></div>
+            <div><div class="song-title">HE DECIDIDO SEGUIR A CRISTO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:gozatedelantedelsenor" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Gózate Delante Del Señor" onerror="this.style.display='none';this.parentNode.textContent='GD'"></div>
+            <div><div class="song-title">GÓZATE DELANTE DEL SEÑOR</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:hossanamarcosbarrientos" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Hossana Marcos Barrientos" onerror="this.style.display='none';this.parentNode.textContent='HM'"></div>
+            <div><div class="song-title">HOSSANA MARCOS BARRIENTOS</div><div class="song-meta">Marcos Barrientos · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:hossanaarturogiraldo" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Hossana Arturo Giraldo" onerror="this.style.display='none';this.parentNode.textContent='HA'"></div>
+            <div><div class="song-title">HOSSANA ARTURO GIRALDO</div><div class="song-meta">Arturo Giraldo · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:damedebeber" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Dame de Beber" onerror="this.style.display='none';this.parentNode.textContent='DB'"></div>
+            <div><div class="song-title">DAME DE BEBER</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:perfumeatuspies" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Perfume a Tus Pies" onerror="this.style.display='none';this.parentNode.textContent='PP'"></div>
+            <div><div class="song-title">PERFUME A TUS PIES</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:haylibertad" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Hay Libertad" onerror="this.style.display='none';this.parentNode.textContent='HLI'"></div>
+            <div><div class="song-title">HAY LIBERTAD</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:sublimegracia" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Sublime Gracia" onerror="this.style.display='none';this.parentNode.textContent='SG'"></div>
+            <div><div class="song-title">SUBLIME GRACIA</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:graciasublimees" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Gracia Sublime Es" onerror="this.style.display='none';this.parentNode.textContent='GS'"></div>
+            <div><div class="song-title">GRACIA SUBLIME ES</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:creoenti" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Creo en Ti" onerror="this.style.display='none';this.parentNode.textContent='CT'"></div>
+            <div><div class="song-title">CREO EN TI</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:alqueestasentadoeneltrono" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Al Que Está Sentado En El Trono" onerror="this.style.display='none';this.parentNode.textContent='AS'"></div>
+            <div><div class="song-title">AL QUE ESTÁ SENTADO EN EL TRONO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:todopoderoso" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="https://i.ibb.co/4WL3zCv/todopoderoso.jpg" alt="Todopoderoso" onerror="this.style.display='none';this.parentNode.textContent='TP'"></div>
+            <div><div class="song-title">TODO PODEROSO</div><div class="song-meta">Ariel Coronel · Repertorio</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:lapeñadehoreb" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="La Peña De Horeb" onerror="this.style.display='none';this.parentNode.textContent='PH'"></div>
+            <div><div class="song-title">LA PEÑA DE HOREB</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:encristoestamisalvacion" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="En Cristo Está Mi Salvación" onerror="this.style.display='none';this.parentNode.textContent='CS'"></div>
+            <div><div class="song-title">EN CRISTO ESTÁ MI SALVACIÓN</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:toneladasdealabanza" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Toneladas De Alabanza" onerror="this.style.display='none';this.parentNode.textContent='TA'"></div>
+            <div><div class="song-title">TONELADAS DE ALABANZA</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:salmo23uncorazon" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Salmo 23 Un Corazón" onerror="this.style.display='none';this.parentNode.textContent='S23'"></div>
+            <div><div class="song-title">SALMO 23 UN CORAZÓN</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:santoesqueelvive" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Santo Es Que El Vive" onerror="this.style.display='none';this.parentNode.textContent='SV'"></div>
+            <div><div class="song-title">SANTO ES QUE EL VIVE</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:lacosecha" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="La Cosecha" onerror="this.style.display='none';this.parentNode.textContent='LC'"></div>
+            <div><div class="song-title">LA COSECHA</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:cuandoallasepaselista" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Cuando Allá Se Pase Lista" onerror="this.style.display='none';this.parentNode.textContent='CL'"></div>
+            <div><div class="song-title">CUANDO ALLÁ SE PASE LISTA</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:digno" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Digno" onerror="this.style.display='none';this.parentNode.textContent='D'"></div>
+            <div><div class="song-title">DIGNO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:tedoygloria" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Te Doy Gloria" onerror="this.style.display='none';this.parentNode.textContent='TG'"></div>
+            <div><div class="song-title">TE DOY GLORIA</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:alestaranteti" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Al Estar Ante Ti" onerror="this.style.display='none';this.parentNode.textContent='AE'"></div>
+            <div><div class="song-title">AL ESTAR ANTE TI</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:renuevame" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Renuévame" onerror="this.style.display='none';this.parentNode.textContent='R'"></div>
+            <div><div class="song-title">RENUÉVAME</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:tunombreessanto" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Tu Nombre Es Santo" onerror="this.style.display='none';this.parentNode.textContent='TS'"></div>
+            <div><div class="song-title">TU NOMBRE ES SANTO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:llevameallugarsantisimo" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Llévame Al Lugar Santísimo" onerror="this.style.display='none';this.parentNode.textContent='LS'"></div>
+            <div><div class="song-title">LLÉVAME AL LUGAR SANTÍSIMO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:damesenoruncorazon" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Dame Señor Un Corazón" onerror="this.style.display='none';this.parentNode.textContent='DSC'"></div>
+            <div><div class="song-title">DAME SEÑOR UN CORAZÓN</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:soyunmilagro" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Soy Un Milagro" onerror="this.style.display='none';this.parentNode.textContent='SM'"></div>
+            <div><div class="song-title">SOY UN MILAGRO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:gloriaenloalto" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Gloria En Lo Alto" onerror="this.style.display='none';this.parentNode.textContent='GA'"></div>
+            <div><div class="song-title">GLORIA EN LO ALTO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:gloriosodia" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Glorioso Día" onerror="this.style.display='none';this.parentNode.textContent='GDIA'"></div>
+            <div><div class="song-title">GLORIOSO DÍA</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:danzandoencadatemporada" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Danzando En Cada Temporada" onerror="this.style.display='none';this.parentNode.textContent='DT'"></div>
+            <div><div class="song-title">DANZANDO EN CADA TEMPORADA</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:1000pedazos" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="1000 Pedazos" onerror="this.style.display='none';this.parentNode.textContent='1P'"></div>
+            <div><div class="song-title">1000 PEDAZOS</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:enelprincipioelespiritudedios" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="En El Principio El Espíritu De Dios" onerror="this.style.display='none';this.parentNode.textContent='EPD'"></div>
+            <div><div class="song-title">EN EL PRINCIPIO EL ESPÍRITU DE DIOS</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:tu-estas-aqui" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Tu Estás Aquí" onerror="this.style.display='none';this.parentNode.textContent='TAQ'"></div>
+            <div><div class="song-title">TU ESTÁS AQUÍ</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:comoelciervo" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Como El Ciervo" onerror="this.style.display='none';this.parentNode.textContent='CC'"></div>
+            <div><div class="song-title">COMO EL CIERVO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:elesjehova" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Él Es Jehová" onerror="this.style.display='none';this.parentNode.textContent='EJ'"></div>
+            <div><div class="song-title">ÉL ES JEHOVÁ</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:comozaqueo" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Como Zaqueo" onerror="this.style.display='none';this.parentNode.textContent='CZ'"></div>
+            <div><div class="song-title">COMO ZAQUEO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:alestaraqui" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Al Estar Aquí" onerror="this.style.display='none';this.parentNode.textContent='AA'"></div>
+            <div><div class="song-title">AL ESTAR AQUÍ</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:tufidelidad" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Tu Fidelidad" onerror="this.style.display='none';this.parentNode.textContent='TF'"></div>
+            <div><div class="song-title">TU FIDELIDAD</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:elmelevantara" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="El Me Levantará" onerror="this.style.display='none';this.parentNode.textContent='EML'"></div>
+            <div><div class="song-title">EL ME LEVANTARÁ</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:abremisojosohcristo" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Abre Mis Ojos Oh Cristo" onerror="this.style.display='none';this.parentNode.textContent='AMOC'"></div>
+            <div><div class="song-title">ABRE MIS OJOS OH CRISTO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:diosincomparable" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Dios Incomparable" onerror="this.style.display='none';this.parentNode.textContent='DI'"></div>
+            <div><div class="song-title">DIOS INCOMPARABLE</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:buenoesalbarteseñor" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Bueno Es Alabarte Señor" onerror="this.style.display='none';this.parentNode.textContent='BAS'"></div>
+            <div><div class="song-title">BUENO ES ALBARTE SEÑOR</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:losmuroscaera" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Los Muros Caerán" onerror="this.style.display='none';this.parentNode.textContent='MC'"></div>
+            <div><div class="song-title">LOS MUROS CAERÁN</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:labondaddedios" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="La Bondad De Dios" onerror="this.style.display='none';this.parentNode.textContent='BD'"></div>
+            <div><div class="song-title">LA BONDAD DE DIOS</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:eresreydeloscielos" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Eres Rey De Los Cielos" onerror="this.style.display='none';this.parentNode.textContent='RC'"></div>
+            <div><div class="song-title">ERES REY DE LOS CIELOS</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:venimosanteti" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Venimos Ante Ti" onerror="this.style.display='none';this.parentNode.textContent='VT'"></div>
+            <div><div class="song-title">VENIMOS ANTE TI</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:degloriaengloriateveo" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="De Gloria En Gloria Te Veo" onerror="this.style.display='none';this.parentNode.textContent='GG'"></div>
+            <div><div class="song-title">DE GLORIA EN GLORIA TE VEO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:desdemiinterior" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Desde Mi Interior" onerror="this.style.display='none';this.parentNode.textContent='DMI'"></div>
+            <div><div class="song-title">DESDE MI INTERIOR</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:dondeestatutesoro" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Donde Está Tu Tesoro" onerror="this.style.display='none';this.parentNode.textContent='DTT'"></div>
+            <div><div class="song-title">DONDE ESTÁ TU TESORO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:nobody" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="No Body" onerror="this.style.display='none';this.parentNode.textContent='NB'"></div>
+            <div><div class="song-title">NO BODY</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:sumergeme" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Sumérgeme" onerror="this.style.display='none';this.parentNode.textContent='S'"></div>
+            <div><div class="song-title">SUMÉRGEME</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:enlacruz" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="En La Cruz" onerror="this.style.display='none';this.parentNode.textContent='ELC'"></div>
+            <div><div class="song-title">EN LA CRUZ</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:sitan-solotocareelbordedesmanto" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Si Tan Solo Tocare El Borde De Su Manto" onerror="this.style.display='none';this.parentNode.textContent='STB'"></div>
+            <div><div class="song-title">SI TAN SOLO TOCARE EL BORDE DE SU MANTO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:altallerdelmaestro" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Al Taller Del Maestro" onerror="this.style.display='none';this.parentNode.textContent='ATM'"></div>
+            <div><div class="song-title">AL TALLER DEL MAESTRO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:elnombredjesuus" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="El Nombre De Jesús" onerror="this.style.display='none';this.parentNode.textContent='NJ'"></div>
+            <div><div class="song-title">EL NOMBRE DE JESÚS</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:yeshuahamashiah" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Yeshua Hamashiah" onerror="this.style.display='none';this.parentNode.textContent='YH'"></div>
+            <div><div class="song-title">YESHUA HAMASHIAH</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+
+    <a href="go:aceitefresco" class="song-card">
+        <div class="song-top">
+            <div class="song-thumb"><img src="" alt="Aceite Fresco" onerror="this.style.display='none';this.parentNode.textContent='AF'"></div>
+            <div><div class="song-title">ACEITE FRESCO</div><div class="song-meta">Autor Desconocido · Género</div></div>
+        </div>
+        <div class="song-footer"><div class="play-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 3v18l15-9L5 3z" fill="white"/></svg></div></div>
+    </a>
+</div>
+      </main>
+    </div>
+  </div>
+
+  <footer style="
+    margin-top:25px;
+    width:100%;
+    max-width:1250px;
+    border-radius:22px;
+    padding:18px;
+    text-align:center;
+    color:rgba(230,245,255,0.8);
+    background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.005));
+    border-top:2px solid rgba(15,75,182,0.3);
+    box-shadow:0 10px 40px rgba(15,75,182,0.15) inset;
+  ">
+    © Iglesia Comunión con Cristo — Ministerio de Alabanza
+  </footer>
+
+<script>
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="go:"]');
+  if(!a)return;
+  const href=a.getAttribute('href');
+  const id=href.replace(/^go:/,'');
+  if(location.protocol.startsWith('http')){
+    e.preventDefault();
+    window.location.href='plantilla.html?song='+encodeURIComponent(id);
+  }
+});
+
+const q=document.getElementById('q');
+// El arreglo 'cards' se inicializa con todos los elementos de canción
+const cards=[...document.querySelectorAll('.song-card')]; 
+
+// Esto hace el contador completamente automático al cargar la página
+document.getElementById('count').textContent = cards.length; 
+
+q.addEventListener('input',()=>{
+  const v=q.value.toLowerCase();
+  let c=0;
+  cards.forEach(k=>{
+    const show=k.innerText.toLowerCase().includes(v);
+    k.style.display=show?'':'none';
+    if(show)c++;
+  });
+  document.getElementById('count').textContent=c;
+});
+document.getElementById('newSongBtn').onclick=()=>alert('Agrega nuevas canciones editando index.html.');
+</script>
+</body>
+</html>
